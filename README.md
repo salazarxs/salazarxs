@@ -64,6 +64,4 @@ Soy Martín, desarrollador fullstack de Santiago, Chile 🇨🇱. Me gusta const
 
 <div align="center">
 
-<sub>Pixel art generado por <a href="pixel/generate.py">pixel/generate.py</a> · se actualiza a diario</sub>
-
 </div>
