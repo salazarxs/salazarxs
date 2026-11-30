@@ -14,7 +14,7 @@
 
 Soy Martín, desarrollador fullstack de Santiago, Chile 🇨🇱. Me gusta construir productos de punta a punta: desde la base de datos hasta la interfaz.
 
-- 🔭 Construyendo **[Kriteria](https://app.kriteria.xyz)**, una app para administrar tu dinero con criterio.
+- 🔭 Actualmente construyendo productos propios y proyectos para clientes.
 - 🤖 Experimentando con IA local (Ollama) y MCP.
 - 🌱 IoT con Raspberry Pi y Arduino para que mis plantas no se mueran.
 - 🎮 En mis ratos libres hago juegos con Godot.
