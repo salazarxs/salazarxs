@@ -1,0 +1,45 @@
+name: Pixel
+
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "pixel/**"
+      - ".github/workflows/pixel.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pixel
+  cancel-in-progress: true
+
+jobs:
+  pixel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tests
+        run: python3 -m unittest discover -s pixel
+
+      - name: Dibujar los SVG
+        run: python3 pixel/generate.py --out dist
+        env:
+          # Con el PAT también se cuentan las contribuciones privadas (solo cifras).
+          GH_TOKEN: ${{ secrets.METRICS_TOKEN || secrets.GITHUB_TOKEN }}
+
+      # Branch propio: la action reemplaza todo su contenido y "output" es de la serpiente.
+      - name: Publicar en la rama pixel
+        uses: crazy-max/ghaction-github-pages@1d6ee9b181a81033a16bd707a1401afa978daab4 # v5.0.0
+        with:
+          target_branch: pixel
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

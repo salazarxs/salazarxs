@@ -1,0 +1,38 @@
+{
+  "user": "salazarxs",
+  "name": "Martín Salazar",
+  "timezone": "America/Santiago",
+  "exclude_repos": ["salazarxs"],
+  "ignored_languages": ["HTML", "CSS", "SCSS", "Blade"],
+  "pet": { "body": "#ddbb8c", "shade": "#b48e63", "mask": "#46342b" },
+  "projects": [
+    {
+      "slug": "kriteria",
+      "title": "Kriteria",
+      "description": "App de finanzas personales para administrar tu dinero con criterio.",
+      "tags": ["Next.js", "Supabase", "MCP"],
+      "sprite": "coin"
+    },
+    {
+      "slug": "raspiplantguard",
+      "title": "raspiPlantGuard",
+      "description": "Monitorea temperatura y humedad de mis plantas en tiempo real.",
+      "tags": ["Python", "Raspberry Pi", "Flask"],
+      "sprite": "plant"
+    },
+    {
+      "slug": "nutricion-api",
+      "title": "nutricion-api",
+      "description": "API REST de nutrición con autenticación, ingredientes y comidas.",
+      "tags": ["TypeScript", "Express", "MySQL"],
+      "sprite": "apple"
+    },
+    {
+      "slug": "e-commerce",
+      "title": "e-commerce",
+      "description": "Frontend de tienda online: catálogo, registro e inicio de sesión.",
+      "tags": ["React", "TypeScript", "Vite"],
+      "sprite": "cart"
+    }
+  ]
+}
