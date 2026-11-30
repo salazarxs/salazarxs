@@ -94,7 +94,7 @@ class Main(unittest.TestCase):
     def test_writes_the_page_next_to_every_svg(self):
         code, output, _ = self.run_main("--no-open")
         self.assertEqual(code, 0)
-        self.assertEqual(len(list(self.out.glob("*.svg"))), 10)
+        self.assertEqual(len(list(self.out.glob("*.svg"))), 11)
         self.assertTrue((self.out / "preview.html").exists())
         self.assertEqual(self.opened, [])
         self.assertIn("omitido en local", output)
@@ -108,7 +108,7 @@ class Main(unittest.TestCase):
         self.run_main("--no-open")
         html = (self.out / "preview.html").read_text(encoding="utf-8")
         local = re.findall(r'<img src="(?!https:)([^"]+)"', html)
-        self.assertEqual(len(local), 10)
+        self.assertEqual(len(local), 11)
         for name in local:
             self.assertTrue((self.out / name).exists(), name)
 

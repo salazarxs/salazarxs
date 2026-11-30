@@ -77,6 +77,44 @@ def rank_languages(per_repo, ignored):
     return [(name, size / whole) for name, size in ranked]
 
 
+CONTRIBUTION_KINDS = [  # (clave, total en la API, detalle por repo en la API)
+    ("commits", "totalCommitContributions", "commitContributionsByRepository"),
+    ("pull_requests", "totalPullRequestContributions",
+     "pullRequestContributionsByRepository"),
+    ("issues", "totalIssueContributions", "issueContributionsByRepository"),
+    ("reviews", "totalPullRequestReviewContributions",
+     "pullRequestReviewContributionsByRepository"),
+]
+
+
+def public_repos(collection, user, exclude):
+    """Repos públicos con aportes, de más a menos. `exclude` solo aplica a los propios."""
+    totals = {}
+    for _, _, detail in CONTRIBUTION_KINDS:
+        for item in collection[detail]:
+            repo = item["repository"]
+            owner = repo["owner"]["login"]
+            own = owner.lower() == user.lower()
+            if repo["isPrivate"] or (own and repo["name"] in exclude):
+                continue
+            name = repo["name"] if own else f"{owner}/{repo['name']}"
+            totals[name] = totals.get(name, 0) + item["contributions"]["totalCount"]
+    return sorted(totals, key=lambda name: (-totals[name], name))
+
+
+def contribution_breakdown(collection, user, exclude):
+    """Aportes públicos por tipo; todo lo privado se suma en una sola cifra."""
+    breakdown = {"private": collection["restrictedContributionsCount"]}
+    for key, total, detail in CONTRIBUTION_KINDS:
+        # Según el token, la API detalla aportes privados: se sacan de su tipo.
+        hidden = sum(item["contributions"]["totalCount"] for item in collection[detail]
+                     if item["repository"]["isPrivate"])
+        breakdown[key] = collection[total] - hidden
+        breakdown["private"] += hidden
+    breakdown["repos"] = public_repos(collection, user, exclude)
+    return breakdown
+
+
 def wrap_text(text, width, max_lines):
     return textwrap.wrap(text, width, max_lines=max_lines, placeholder="…")
 
@@ -445,11 +483,11 @@ PROJECT_SPRITES = {  # nombre: (grilla 12x12, paleta, fondo)
         ".rrrrrrrrrrr", "rrwwrrrrrrrr", "rrwrrrrrrrrr", "rrrrrrrrrrrr",
         "rrrrrrrrrrrr", ".rrrrrrrrrr.", "..rrrrrrrr..", "...rr..rr...",
     ], {"r": "#f85149", "w": "#ffb3ad", "s": "#8b5a2b", "l": "#56d364"}, "#3d1b1d"),
-    "cart": ([
-        "............", "cc..........", ".cc.........", "..cccccccccc",
-        "..cwcwcwcwcc", "...cwcwcwcc.", "...cccccccc.", "....c.......",
-        "....cccccccc", "............", "....kk...kk.", "....kk...kk.",
-    ], {"c": "#58a6ff", "w": "#1f4f8b", "k": "#c9d1d9"}, "#14283f"),
+    "critter": ([  # el personaje de tokenNotch
+        "............", "..o......o..", "..oo....oo..", "..oooooooo..",
+        ".oooooooooo.", ".ooeooooeoo.", ".oeoeooeoeo.", ".oooooooooo.",
+        ".dddddddddd.", "..oo....oo..", "..oo....oo..", "............",
+    ], {"o": "#d97757", "d": "#a9573c", "e": "#2b1a14"}, "#3d241b"),
 }
 
 
@@ -502,6 +540,57 @@ def activity_svg(days, today):
     return svg_doc(880, 220, title, "".join(out))
 
 
+OVERVIEW_ROWS = [  # (clave, etiqueta, color, singular, plural)
+    ("private", "PRIVADOS", "#6e7681", "aporte privado", "aportes privados"),
+    ("commits", "COMMITS", "#39d353", "commit público", "commits públicos"),
+    ("pull_requests", "PULL REQUESTS", "#a371f7",
+     "pull request público", "pull requests públicos"),
+    ("issues", "ISSUES", "#f0883e", "issue público", "issues públicos"),
+    ("reviews", "REVISIONES", "#58a6ff", "revisión pública", "revisiones públicas"),
+]
+BAR_X, BAR_WIDTH, NAMES_LENGTH = 200, 512, 88
+
+
+def fit_names(names, width):
+    """Une nombres hasta `width` caracteres; los que no caben se resumen en "y N más"."""
+    for shown in range(len(names), 0, -1):
+        hidden = len(names) - shown
+        rest = f" y {hidden} más" if hidden else ""
+        line = ", ".join(names[:shown]) + rest
+        if len(line) <= width:
+            return line
+    return truncate(names[0], width - len(rest)) + rest
+
+
+def overview_svg(breakdown):
+    """Barras por tipo de aporte (sin las vacías) y los repos públicos con aportes."""
+    rows = [row for row in OVERVIEW_ROWS if breakdown[row[0]]]
+    out = [pixel_text(24, 24, "DESGLOSE DEL ÚLTIMO AÑO", 2, MUTED)]
+    y = 64  # centro de la fila
+    for key, label, color, _, _ in rows:
+        value = breakdown[key]
+        # Escala lineal, en pasos de 4 px y con un mínimo para que se vea.
+        width = max(4, round(value / max(breakdown[r[0]] for r in rows) * BAR_WIDTH / 4) * 4)
+        figure = number(value)
+        out += [pixel_text(24, y - 7, label, 2, MUTED),
+                rect(BAR_X, y - 8, width, 16, color, ' class="bar"'),
+                pixel_text(856 - pixel_width(figure, 3), y - 10, figure, 3, INK)]
+        y += 32
+    if not rows:
+        out.append(mono(24, y + 4, "(sin aportes en el último año)", 13, MUTED))
+        y += 32
+    repos = breakdown["repos"]
+    if repos:
+        out += [pixel_text(24, y + 4, "APORTÉ EN", 2, MUTED),
+                mono(148, y + 17, fit_names(repos, NAMES_LENGTH), 13, INK)]
+        y += 36
+    title = "Desglose de aportes del último año: " + ", ".join(
+        plural(breakdown[key], one, many) for key, _, _, one, many in OVERVIEW_ROWS)
+    if repos:
+        title += ". Repos públicos con aportes: " + ", ".join(repos)
+    return svg_doc(880, y, title, card(880, y) + "".join(out))
+
+
 def header_svg(label):
     text = f"> {label}"
     start = pixel_width(text, 4) + 40
@@ -535,6 +624,7 @@ def build_svgs(data, config):
         "stats.svg": stats_svg(today.year, data["year_contributions"], data["repo_count"],
                                len(languages), sum(1 for _, count, _ in days if count)),
         "activity.svg": activity_svg(days, today),
+        "overview.svg": overview_svg(data["breakdown"]),
     }
     for slug, label in HEADERS.items():
         svgs[f"h-{slug}.svg"] = header_svg(label)
@@ -546,6 +636,11 @@ def build_svgs(data, config):
 # --- Descarga -----------------------------------------------------------------
 
 LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
+BY_REPO = ("(maxRepositories: 100) "
+           "{ repository { name isPrivate owner { login } } contributions { totalCount } }")
+BREAKDOWN_FIELDS = "\n      ".join(
+    ["restrictedContributionsCount"]
+    + [f"{total}\n      {detail}{BY_REPO}" for _, total, detail in CONTRIBUTION_KINDS])
 CONTRIBUTIONS = """
 query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
@@ -553,13 +648,14 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
       contributionCalendar {
         weeks { contributionDays { date contributionCount contributionLevel } }
       }
+      %s
     }
     year: contributionsCollection(from: $from, to: $to) {
       contributionCalendar { totalContributions }
     }
   }
 }
-"""
+""" % BREAKDOWN_FIELDS
 
 
 class ApiError(RuntimeError):
@@ -640,6 +736,7 @@ def fetch_data(config, api, today):
         "repo_count": len(mine),
         "year_contributions": answer["year"]["contributionCalendar"]["totalContributions"],
         "days": days,
+        "breakdown": contribution_breakdown(answer["recent"], user, config["exclude_repos"]),
     }
 
 

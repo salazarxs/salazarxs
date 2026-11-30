@@ -54,13 +54,15 @@ Soy Martín, desarrollador fullstack de Santiago, Chile 🇨🇱. Me gusta const
 <a href="https://app.kriteria.xyz"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-kriteria.svg" width="410" alt="Kriteria: app de finanzas personales para administrar tu dinero con criterio. Next.js, Supabase, MCP" /></a>
 <a href="https://github.com/salazarxs/raspiPlantGuard"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-raspiplantguard.svg" width="410" alt="raspiPlantGuard: monitorea temperatura y humedad de mis plantas en tiempo real. Python, Raspberry Pi, Flask" /></a>
 <a href="https://github.com/salazarxs/nutricion-api"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-nutricion-api.svg" width="410" alt="nutricion-api: API REST de nutrición con autenticación, ingredientes y comidas. TypeScript, Express, MySQL" /></a>
-<a href="https://github.com/salazarxs/e-commerceClient"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-e-commerce.svg" width="410" alt="e-commerce: frontend de tienda online con catálogo, registro e inicio de sesión. React, TypeScript, Vite" /></a>
+<a href="https://github.com/salazarxs/tokennotch"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-tokennotch.svg" width="410" alt="tokenNotch: monitorea tus sesiones de Claude Code y tus límites de uso desde la barra de menú de macOS. Swift, macOS, Claude Code" /></a>
 
 </div>
 
 <h3><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/h-actividad.svg" width="100%" alt="Actividad" /></h3>
 
 <img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/activity.svg" width="100%" alt="Mapa de contribuciones del último año con racha actual, mejor racha y total" />
+
+<img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/overview.svg" width="100%" alt="Desglose de mis aportes del último año: aportes en repos privados, commits, pull requests, issues y revisiones públicos, y los repos públicos donde aporté" />
 
 <div align="center">
 

@@ -28,11 +28,11 @@
       "sprite": "apple"
     },
     {
-      "slug": "e-commerce",
-      "title": "e-commerce",
-      "description": "Frontend de tienda online: catálogo, registro e inicio de sesión.",
-      "tags": ["React", "TypeScript", "Vite"],
-      "sprite": "cart"
+      "slug": "tokennotch",
+      "title": "tokenNotch",
+      "description": "Mira tus sesiones de Claude Code y tus límites de uso desde la barra de menú.",
+      "tags": ["Swift", "macOS", "Claude Code"],
+      "sprite": "critter"
     }
   ]
 }

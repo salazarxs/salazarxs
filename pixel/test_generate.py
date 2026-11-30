@@ -156,7 +156,7 @@ class Cards(unittest.TestCase):
 
     def test_all_files_are_generated(self):
         projects = {f"project-{p['slug']}.svg" for p in self.config["projects"]}
-        fixed = {"room.svg", "stats.svg", "activity.svg",
+        fixed = {"room.svg", "stats.svg", "activity.svg", "overview.svg",
                  "h-sobre-mi.svg", "h-proyectos.svg", "h-actividad.svg"}
         self.assertEqual(set(self.svgs), fixed | projects)
 
@@ -232,6 +232,137 @@ class Cards(unittest.TestCase):
             self.assertFalse(any(t.endswith("…") for t in shown), project["slug"])
 
 
+def bars(svg):
+    return [r for r in ET.fromstring(svg).iter(SVG + "rect") if r.get("class") == "bar"]
+
+
+class Overview(unittest.TestCase):
+    NOTHING = {"private": 0, "commits": 0, "pull_requests": 0, "issues": 0, "reviews": 0,
+               "repos": []}
+
+    def draw(self, **changes):
+        return g.overview_svg({**self.NOTHING, **changes})
+
+    def assert_inside_the_card(self, svg):
+        root = ET.fromstring(svg)
+        for r in root.iter(SVG + "rect"):
+            self.assertLessEqual(float(r.get("x")) + float(r.get("width")), float(root.get("width")))
+            self.assertLessEqual(float(r.get("y")) + float(r.get("height")),
+                                 float(root.get("height")))
+
+    def test_rows_with_zero_are_hidden(self):
+        two = self.draw(private=20, commits=10)
+        self.assertEqual([r.get("width") for r in bars(two)], ["512", "256"])
+
+    def test_card_grows_with_the_number_of_rows(self):
+        height = lambda svg: int(ET.fromstring(svg).get("height"))
+        self.assertGreater(height(self.draw(private=1, commits=1, issues=1)),
+                           height(self.draw(private=1)))
+
+    def test_a_tiny_value_still_has_a_visible_bar(self):
+        tiny = self.draw(private=100_000, commits=1)
+        self.assertEqual(bars(tiny)[1].get("width"), "4")
+
+    def test_every_row_and_the_repo_line_stay_inside_the_card(self):
+        full = self.draw(private=999_999, commits=999_999, pull_requests=999_999,
+                         issues=999_999, reviews=999_999, repos=["a"])
+        self.assertEqual(len(bars(full)), 5)
+        self.assert_inside_the_card(full)
+        number_left = 880 - 24 - g.pixel_width("999.999", 3)
+        for bar in bars(full):
+            self.assertLess(float(bar.get("x")) + float(bar.get("width")), number_left)
+
+    def test_public_repos_are_listed(self):
+        self.assertEqual(texts(self.draw(commits=2, repos=["uno", "org/dos"])), ["uno, org/dos"])
+
+    def test_without_public_repos_there_is_no_repo_line(self):
+        self.assertEqual(texts(self.draw(private=5)), [])
+
+    def test_a_long_repo_list_is_summarised(self):
+        repos = [f"repositorio-numero-{i}" for i in range(30)]
+        line = texts(self.draw(commits=30, repos=repos))[0]
+        shown = line.split(" y ")[0].split(", ")
+        self.assertEqual(shown, repos[:len(shown)])
+        self.assertTrue(line.endswith(f" y {30 - len(shown)} más"), line)
+        self.assertLessEqual(len(line), 88)
+
+    def test_a_single_endless_name_is_cut(self):
+        line = texts(self.draw(commits=2, repos=["x" * 200, "otro"]))[0]
+        self.assertTrue(line.endswith("… y 1 más"), line)
+        self.assertLessEqual(len(line), 88)
+
+    def test_a_year_without_contributions_says_so(self):
+        empty = self.draw()
+        self.assertEqual(texts(empty), ["(sin aportes en el último año)"])
+        self.assertEqual(bars(empty), [])
+        self.assert_inside_the_card(empty)
+
+    def test_title_reports_every_figure_and_repo(self):
+        repos = [f"repositorio-numero-{i}" for i in range(30)]
+        title = ET.fromstring(self.draw(private=1291, commits=1, repos=repos)).find(SVG + "title").text
+        for part in ("1.291 aportes privados", "1 commit público", "0 pull requests públicos",
+                     "0 issues públicos", "0 revisiones públicas", "repositorio-numero-29"):
+            self.assertIn(part, title)
+
+    def test_hostile_repo_names_are_escaped(self):
+        name = '<b>&"</svg>'
+        self.assertEqual(texts(self.draw(commits=1, repos=[name])), [name])
+
+
+def entry(name, count, owner="salazarxs", private=False):
+    """Aportes a un repo, con la forma que devuelve la API."""
+    return {"repository": {"name": name, "isPrivate": private, "owner": {"login": owner}},
+            "contributions": {"totalCount": count}}
+
+
+def collection(restricted=0, commits=(), pull_requests=(), issues=(), reviews=()):
+    """Un contributionsCollection cuyos totales cuadran con sus repos."""
+    answer = {"restrictedContributionsCount": restricted}
+    for kind, entries in (("Commit", commits), ("PullRequest", pull_requests),
+                          ("Issue", issues), ("PullRequestReview", reviews)):
+        answer[f"total{kind}Contributions"] = sum(
+            e["contributions"]["totalCount"] for e in entries)
+        answer[f"{kind[0].lower()}{kind[1:]}ContributionsByRepository"] = list(entries)
+    return answer
+
+
+class PublicRepos(unittest.TestCase):
+    def names(self, **kinds):
+        return g.public_repos(collection(**kinds), "salazarxs", ["salazarxs"])
+
+    def test_ranked_by_contributions_added_across_every_kind(self):
+        self.assertEqual(self.names(
+            commits=[entry("a", 3), entry("b", 2)], pull_requests=[entry("b", 1)],
+            issues=[entry("b", 1)], reviews=[entry("c", 1)]), ["b", "a", "c"])
+
+    def test_ties_are_ordered_by_name(self):
+        self.assertEqual(self.names(commits=[entry("z", 1), entry("a", 1)]), ["a", "z"])
+
+    def test_private_repos_are_never_named(self):
+        self.assertEqual(self.names(
+            commits=[entry("secreto", 9, private=True)],
+            reviews=[entry("cliente", 9, owner="empresa", private=True)]), [])
+
+    def test_excluded_names_only_apply_to_own_repos(self):
+        self.assertEqual(self.names(
+            commits=[entry("salazarxs", 2), entry("salazarxs", 1, owner="otro")]),
+            ["otro/salazarxs"])
+
+    def test_foreign_repos_are_shown_with_their_owner(self):
+        self.assertEqual(self.names(pull_requests=[entry("lib", 1, owner="org")]), ["org/lib"])
+
+
+class ContributionBreakdown(unittest.TestCase):
+    def test_private_contributions_visible_to_the_token_count_as_private(self):
+        # Con un PAT, la API detalla aportes privados dentro de los totales por tipo.
+        found = g.contribution_breakdown(collection(
+            restricted=10,
+            commits=[entry("a", 3), entry("secreto", 4, private=True)],
+            reviews=[entry("secreto", 2, private=True)]), "salazarxs", [])
+        self.assertEqual(found, {"private": 16, "commits": 3, "pull_requests": 0,
+                                 "issues": 0, "reviews": 0, "repos": ["a"]})
+
+
 class FakeApi:
     """GitHub de mentira: responde lo justo y anota las rutas pedidas."""
 
@@ -264,8 +395,16 @@ class FakeApi:
     def graphql(self, query, variables):
         day = {"date": "2026-11-30", "contributionCount": 3,
                "contributionLevel": "SECOND_QUARTILE"}
+        recent = collection(
+            restricted=100,
+            commits=[entry("app", 5), entry("salazarxs", 2),
+                     entry("cliente-privado", 4, owner="empresa-privada", private=True)],
+            pull_requests=[entry("libreria", 1, owner="otra-org")],
+            issues=[entry("app", 1)],
+        )
+        recent["contributionCalendar"] = {"weeks": [{"contributionDays": [day]}]}
         return {"user": {
-            "recent": {"contributionCalendar": {"weeks": [{"contributionDays": [day]}]}},
+            "recent": recent,
             "year": {"contributionCalendar": {"totalContributions": 42}},
         }}
 
@@ -280,6 +419,20 @@ class Fetching(unittest.TestCase):
         self.assertEqual(data["languages"]["app"], {"Python": 10})
         self.assertEqual(data["commits"], [
             {"repo": "app", "message": "hola", "date": "2026-01-01T00:00:00Z"}])
+
+    def test_breakdown_covers_every_kind_of_contribution(self):
+        data = g.fetch_data(load_config(), FakeApi(), TODAY)
+        self.assertEqual(data["breakdown"], {
+            "private": 104, "commits": 7, "pull_requests": 1, "issues": 1, "reviews": 0,
+            "repos": ["app", "otra-org/libreria"]})
+
+    def test_private_names_reach_neither_the_data_nor_the_card(self):
+        data = g.fetch_data(load_config(), FakeApi(), TODAY)
+        saved = json.dumps(data)
+        card = g.build_svgs(data, load_config())["overview.svg"]
+        for name in ("cliente-privado", "empresa-privada"):
+            self.assertNotIn(name, saved)
+            self.assertNotIn(name, card)
 
     def test_private_repos_and_forks_are_never_requested(self):
         api = FakeApi()
