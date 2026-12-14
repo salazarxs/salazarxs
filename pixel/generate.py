@@ -478,11 +478,11 @@ PROJECT_SPRITES = {  # nombre: (grilla 12x12, paleta, fondo)
         "....gggg....", ".....g......", ".....g......", "..tttttttt..",
         "..mmmmmmmm..", "...tttttt...", "...tttttt...", "....tttt....",
     ], {"g": "#56d364", "t": "#c4704a", "m": "#9c5b3d"}, "#17361f"),
-    "apple": ([
-        "......s.ll..", "......slll..", "......s.....", "..rrr.s.rrr.",
-        ".rrrrrrrrrrr", "rrwwrrrrrrrr", "rrwrrrrrrrrr", "rrrrrrrrrrrr",
-        "rrrrrrrrrrrr", ".rrrrrrrrrr.", "..rrrrrrrr..", "...rr..rr...",
-    ], {"r": "#f85149", "w": "#ffb3ad", "s": "#8b5a2b", "l": "#56d364"}, "#3d1b1d"),
+    "shield": ([  # Custos, el guardián
+        "oooooooooooo", "obbbbbbbbbbo", "obbbbbbbbbbo", "obbbwwwwbbbo",
+        "obbwwddwwbbo", "obbwwddwwbbo", "obbbwwwwbbbo", ".obbbbbbbbo.",
+        ".obbbbbbbbo.", "..obbbbbbo..", "...obbbbo...", ".....oo.....",
+    ], {"o": "#1f6feb", "b": "#58a6ff", "w": "#e6edf3", "d": "#0d1b33"}, "#14294a"),
     "critter": ([  # el personaje de tokenNotch
         "............", "..o......o..", "..oo....oo..", "..oooooooo..",
         ".oooooooooo.", ".ooeooooeoo.", ".oeoeooeoeo.", ".oooooooooo.",

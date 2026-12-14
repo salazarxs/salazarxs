@@ -21,11 +21,11 @@
       "sprite": "plant"
     },
     {
-      "slug": "nutricion-api",
-      "title": "nutricion-api",
-      "description": "API REST de nutrición con autenticación, ingredientes y comidas.",
-      "tags": ["TypeScript", "Express", "MySQL"],
-      "sprite": "apple"
+      "slug": "custos",
+      "title": "Custos",
+      "description": "Vigila tu servidor Linux: servicios, métricas y logs en un panel.",
+      "tags": ["Go", "TypeScript", "Docker"],
+      "sprite": "shield"
     },
     {
       "slug": "tokennotch",

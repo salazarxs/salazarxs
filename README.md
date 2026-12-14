@@ -51,10 +51,10 @@ Soy Martín, desarrollador fullstack de Santiago, Chile 🇨🇱. Me gusta const
 
 <div align="center">
 
-<a href="https://app.kriteria.xyz"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-kriteria.svg" width="410" alt="Kriteria: app de finanzas personales para administrar tu dinero con criterio. Next.js, Supabase, MCP" /></a>
-<a href="https://github.com/salazarxs/raspiPlantGuard"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-raspiplantguard.svg" width="410" alt="raspiPlantGuard: monitorea temperatura y humedad de mis plantas en tiempo real. Python, Raspberry Pi, Flask" /></a>
-<a href="https://github.com/salazarxs/nutricion-api"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-nutricion-api.svg" width="410" alt="nutricion-api: API REST de nutrición con autenticación, ingredientes y comidas. TypeScript, Express, MySQL" /></a>
-<a href="https://github.com/salazarxs/tokennotch"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-tokennotch.svg" width="410" alt="tokenNotch: monitorea tus sesiones de Claude Code y tus límites de uso desde la barra de menú de macOS. Swift, macOS, Claude Code" /></a>
+<a href="https://app.kriteria.xyz"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-kriteria.svg" width="49%" alt="Kriteria: app de finanzas personales para administrar tu dinero con criterio. Next.js, Supabase, MCP" /></a>
+<a href="https://github.com/salazarxs/raspiPlantGuard"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-raspiplantguard.svg" width="49%" alt="raspiPlantGuard: monitorea temperatura y humedad de mis plantas en tiempo real. Python, Raspberry Pi, Flask" /></a>
+<a href="https://github.com/salazarxs/custos"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-custos.svg" width="49%" alt="Custos: vigila tu servidor Linux: servicios, métricas y logs en un panel. Go, TypeScript, Docker" /></a>
+<a href="https://github.com/salazarxs/tokennotch"><img src="https://raw.githubusercontent.com/salazarxs/salazarxs/pixel/project-tokennotch.svg" width="49%" alt="tokenNotch: monitorea tus sesiones de Claude Code y tus límites de uso desde la barra de menú de macOS. Swift, macOS, Claude Code" /></a>
 
 </div>
 
