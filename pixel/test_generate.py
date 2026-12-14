@@ -220,6 +220,13 @@ class Cards(unittest.TestCase):
         right_edge = max(float(r.get("x")) + float(r.get("width")) for r in cells)
         self.assertLess(right_edge, float(root.get("width")) - 180)
 
+    def test_project_card_tags_fit_inside_the_card(self):
+        for project in self.config["projects"]:
+            svg = self.svgs[f"project-{project['slug']}.svg"]
+            tags = re.findall(r'<rect x="(\d+)" y="108" width="(\d+)"', svg)
+            self.assertEqual(len(tags), len(project["tags"]), project["slug"])
+            self.assertLessEqual(max(int(x) + int(w) for x, w in tags), 430, project["slug"])
+
     def test_project_card_shows_title_description_and_tags(self):
         shown = texts(self.svgs["project-kriteria.svg"])
         self.assertIn("Kriteria", shown)

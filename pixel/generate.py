@@ -473,11 +473,12 @@ PROJECT_SPRITES = {  # nombre: (grilla 12x12, paleta, fondo)
         "oyyydydyyyyo", "oyyyddyyyyyo", "oyyyddyyyyyo", "oyyydydyyyyo",
         ".oyydyydyyo.", ".oyyyyyyyyo.", "..ooyyyyoo..", "....oooo....",
     ], {"y": "#f2cc60", "o": "#b8860b", "d": "#7a5200"}, "#3d3116"),
-    "plant": ([
-        ".....g......", ".gg..g...gg.", ".ggg.g..ggg.", "..ggggg.gg..",
-        "....gggg....", ".....g......", ".....g......", "..tttttttt..",
-        "..mmmmmmmm..", "...tttttt...", "...tttttt...", "....tttt....",
-    ], {"g": "#56d364", "t": "#c4704a", "m": "#9c5b3d"}, "#17361f"),
+    "browser": ([  # el portafolio: ventana con un cubo en 3D
+        "oooooooooooo", "orygoooooooo", "oooooooooooo", "obbbbbbbbbbo",
+        "obbbbccbbbbo", "obbccccccbbo", "obbllldddbbo", "obbllldddbbo",
+        "obbllldddbbo", "obbbllddbbbo", "obbbbbbbbbbo", "oooooooooooo",
+    ], {"o": "#8b949e", "b": "#0d1117", "r": "#f85149", "y": "#f2cc60",
+        "g": "#56d364", "c": "#a5d6ff", "l": "#58a6ff", "d": "#1f6feb"}, "#1c2333"),
     "shield": ([  # Custos, el guardián
         "oooooooooooo", "obbbbbbbbbbo", "obbbbbbbbbbo", "obbbwwwwbbbo",
         "obbwwddwwbbo", "obbwwddwwbbo", "obbbwwwwbbbo", ".obbbbbbbbo.",

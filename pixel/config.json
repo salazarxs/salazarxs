@@ -14,11 +14,11 @@
       "sprite": "coin"
     },
     {
-      "slug": "raspiplantguard",
-      "title": "raspiPlantGuard",
-      "description": "Monitorea temperatura y humedad de mis plantas en tiempo real.",
-      "tags": ["Python", "Raspberry Pi", "Flask"],
-      "sprite": "plant"
+      "slug": "portafolio",
+      "title": "Portafolio",
+      "description": "Mi web personal: quién soy, mis proyectos y escenas en 3D.",
+      "tags": ["Next.js", "TypeScript", "Tailwind", "Three.js"],
+      "sprite": "browser"
     },
     {
       "slug": "custos",
